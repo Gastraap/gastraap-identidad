@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - staging
+      - master
+
+  push:
+    branches:
+      - develop
+      - staging
+      - master
+
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  JAVA_VERSION: "21"
+  JAVA_DISTRIBUTION: temurin
+
+jobs:
+  gobierno-dependencias:
+    name: Gobierno corporativo de dependencias
+    uses: Gastraap/.github/.github/workflows/dependency-governance.yml@main
+    with:
+      pom-path: pom.xml
+      governance-ref: main
+    permissions:
+      contents: read
+
+  validar-aplicacion:
+    name: Validación Maven
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: ${{ env.JAVA_DISTRIBUTION }}
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+          cache-dependency-path: pom.xml
+
+      - name: Habilitar Maven Wrapper
+        run: chmod +x mvnw
+
+      - name: Ejecutar validación completa
+        run: >
+          ./mvnw
+          -B
+          --no-transfer-progress
+          clean
+          verify
+
+      - name: Publicar resultados Maven
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: validacion-maven-${{ github.run_number }}
+          path: |
+            target/surefire-reports/**
+            target/failsafe-reports/**
+            target/site/jacoco/**
+            target/bom.json
+            target/*.jar
+          if-no-files-found: warn
+          retention-days: 14
+
+  construir-imagen:
+    name: Construcción Docker
+    needs:
+      - gobierno-dependencias
+      - validar-aplicacion
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Construir imagen
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./Dockerfile
+          push: false
+          tags: gastraap-plantilla-microservicio:ci
+          cache-from: type=gha,scope=gastraap-plantilla
+          cache-to: type=gha,mode=max,scope=gastraap-plantilla
