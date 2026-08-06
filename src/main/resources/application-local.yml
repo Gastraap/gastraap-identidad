@@ -1,0 +1,6 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:4040/gastraap_db}
+    username: ${DB_USERNAME:gastraap}
+    password: ${DB_PASSWORD:password}
+    driver-class-name: org.postgresql.Driver
