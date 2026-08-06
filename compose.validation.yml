@@ -1,0 +1,39 @@
+name: gastraap-validation
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: gastraap
+      POSTGRES_USER: gastraap
+      POSTGRES_PASSWORD: gastraap
+      TZ: America/Argentina/Buenos_Aires
+    healthcheck:
+      test: "pg_isready -U gastraap -d gastraap"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - gastraap-validation
+
+  application:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/gastraap
+      SPRING_DATASOURCE_USERNAME: gastraap
+      SPRING_DATASOURCE_PASSWORD: gastraap
+      SPRING_DOCKER_COMPOSE_ENABLED: "false"
+      TZ: America/Argentina/Buenos_Aires
+    ports:
+      - "18080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - gastraap-validation
+
+networks:
+  gastraap-validation:
+    driver: bridge

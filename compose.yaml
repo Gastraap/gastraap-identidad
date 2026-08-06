@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: gastraap-postgres
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-gastraap_db}
+      POSTGRES_USER: ${POSTGRES_USER:-gastraap}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+      TZ: ${TZ:-America/Argentina/Buenos_Aires}
+      PGTZ: ${TZ:-America/Argentina/Buenos_Aires}
+
+    command:
+      - postgres
+      - -c
+      - timezone=${TZ:-America/Argentina/Buenos_Aires}
+      - -c
+      - log_timezone=${TZ:-America/Argentina/Buenos_Aires}
+
+    ports:
+      - "${POSTGRES_PORT:-4040}:5432"
+
+    volumes:
+      - gastraap-postgres-data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    networks:
+      - gastraap-network
+
+volumes:
+  gastraap-postgres-data:
+    name: gastraap-postgres-data
+
+networks:
+  gastraap-network:
+    name: gastraap-network
+    driver: bridge

@@ -1,0 +1,20 @@
+name: Seguridad profunda de dependencias
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  escaneo-profundo:
+    name: Escaneo profundo semanal o manual
+    uses: Gastraap/.github/.github/workflows/dependency-security-scan.yml@main
+    with:
+      fail-cvss: "7.0"
+      dependency-check-version: "12.2.2"
+    secrets:
+      nvd-api-key: ${{ secrets.NVD_API_KEY }}
