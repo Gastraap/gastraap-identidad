@@ -1,4 +1,4 @@
-package com.gastraap.plantilla;
+package com.gastraap.identidad;
 
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -15,8 +15,8 @@ class TestcontainersConfiguration {
   @ServiceConnection
   PostgreSQLContainer<?> postgresqlContainer() {
     return new PostgreSQLContainer<>(POSTGRES_IMAGE)
-        .withDatabaseName("gastraap_test")
-        .withUsername("gastraap")
+        .withDatabaseName("gastraap_identidad_db_test")
+        .withUsername("gastraap_identidad")
         .withPassword("password");
   }
 }

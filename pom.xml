@@ -15,11 +15,11 @@
     </parent>
 
     <groupId>com.gastraap</groupId>
-    <artifactId>gastraap-plantilla-microservicio</artifactId>
+    <artifactId>gastraap-identidad</artifactId>
     <version>0.0.1-SNAPSHOT</version>
 
-    <name>gastraap-plantilla-microservicio</name>
-    <description>Plantilla corporativa para microservicios backend de Gastraap</description>
+    <name>gastraap-identidad</name>
+    <description>microservicios backend de Gastraap</description>
 
     <properties>
         <java.version>21</java.version>
@@ -272,7 +272,7 @@
                         <configuration>
                             <excludes>
                                 <exclude>
-                                    **/GastraapPlantillaMicroservicioApplication.class
+                                    **/GastraapIdentidadApplication.class
                                 </exclude>
                             </excludes>
                         </configuration>
@@ -289,7 +289,7 @@
                         <configuration>
                             <excludes>
                                 <exclude>
-                                    **/GastraapPlantillaMicroservicioApplication.class
+                                    **/GastraapIdentidadApplication.class
                                 </exclude>
                             </excludes>
 

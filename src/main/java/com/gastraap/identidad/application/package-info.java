@@ -3,4 +3,4 @@
  *
  * <p>Puede depender del dominio, pero no de infraestructura.
  */
-package com.gastraap.plantilla.application;
+package com.gastraap.identidad.application;

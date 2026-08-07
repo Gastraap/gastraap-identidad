@@ -1,11 +1,11 @@
 services:
   postgres:
     image: postgres:17
-    container_name: gastraap-postgres
+    container_name: gastraap-identidad-postgres
 
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-gastraap_db}
-      POSTGRES_USER: ${POSTGRES_USER:-gastraap}
+      POSTGRES_DB: ${POSTGRES_DB:-gastraap_identidad_db}
+      POSTGRES_USER: ${POSTGRES_USER:-gastraap_identidad}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
       TZ: ${TZ:-America/Argentina/Buenos_Aires}
       PGTZ: ${TZ:-America/Argentina/Buenos_Aires}
@@ -18,10 +18,10 @@ services:
       - log_timezone=${TZ:-America/Argentina/Buenos_Aires}
 
     ports:
-      - "${POSTGRES_PORT:-4040}:5432"
+      - "${POSTGRES_PORT:-4180}:5432"
 
     volumes:
-      - gastraap-postgres-data:/var/lib/postgresql/data
+      - gastraap-identidad-postgres-data:/var/lib/postgresql/data
 
     healthcheck:
       test:
@@ -35,13 +35,13 @@ services:
       start_period: 10s
 
     networks:
-      - gastraap-network
+      - gastraap-identidad-network
 
 volumes:
-  gastraap-postgres-data:
-    name: gastraap-postgres-data
+  gastraap-identidad-postgres-data:
+    name: gastraap-identidad-postgres-data
 
 networks:
-  gastraap-network:
-    name: gastraap-network
+  gastraap-identidad-network:
+    name: gastraap-identidad-network
     driver: bridge

@@ -103,6 +103,6 @@ jobs:
           context: .
           file: ./Dockerfile
           push: false
-          tags: gastraap-plantilla-microservicio:ci
-          cache-from: type=gha,scope=gastraap-plantilla
-          cache-to: type=gha,mode=max,scope=gastraap-plantilla
+          tags: gastraap-identidad:ci
+          cache-from: type=gha,scope=gastraap-identidad
+          cache-to: type=gha,mode=max,scope=gastraap-identidad

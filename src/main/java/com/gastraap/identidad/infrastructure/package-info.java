@@ -3,4 +3,4 @@
  *
  * <p>Implementa los puertos definidos por la capa de aplicación.
  */
-package com.gastraap.plantilla.infrastructure;
+package com.gastraap.identidad.infrastructure;

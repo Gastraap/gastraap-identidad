@@ -1,4 +1,4 @@
-package com.gastraap.plantilla.architecture;
+package com.gastraap.identidad.architecture;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
@@ -7,7 +7,7 @@ import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
-@AnalyzeClasses(packages = "com.gastraap.plantilla")
+@AnalyzeClasses(packages = "com.gastraap.identidad")
 class ArchitectureTest {
 
   @ArchTest
@@ -32,5 +32,5 @@ class ArchitectureTest {
 
   @ArchTest
   static final ArchRule LAS_CAPAS_NO_DEBEN_TENER_DEPENDENCIAS_CICLICAS =
-      slices().matching("com.gastraap.plantilla.(*)..").should().beFreeOfCycles();
+      slices().matching("com.gastraap.identidad.(*)..").should().beFreeOfCycles();
 }

@@ -3,4 +3,4 @@
  *
  * <p>No debe depender de Spring, JPA, HTTP ni infraestructura.
  */
-package com.gastraap.plantilla.domain;
+package com.gastraap.identidad.domain;
