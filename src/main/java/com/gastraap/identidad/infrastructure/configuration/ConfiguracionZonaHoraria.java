@@ -1,4 +1,4 @@
-package com.gastraap.plantilla.infrastructure.configuration;
+package com.gastraap.identidad.infrastructure.configuration;
 
 import java.util.TimeZone;
 

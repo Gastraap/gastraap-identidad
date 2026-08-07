@@ -1,8 +1,8 @@
-package com.gastraap.plantilla;
+package com.gastraap.identidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.gastraap.plantilla.infrastructure.configuration.ConfiguracionZonaHoraria;
+import com.gastraap.identidad.infrastructure.configuration.ConfiguracionZonaHoraria;
 import java.sql.SQLException;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
@@ -16,11 +16,10 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 
 @ActiveProfiles("test")
-@ContextConfiguration(
-    initializers = GastraapPlantillaMicroservicioApplicationTests.TimeZoneInitializer.class)
+@ContextConfiguration(initializers = GastraapIdentidadApplicationTests.TimeZoneInitializer.class)
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
-class GastraapPlantillaMicroservicioApplicationTests {
+class GastraapIdentidadApplicationTests {
 
   @Autowired private ApplicationContext applicationContext;
 
@@ -28,6 +27,7 @@ class GastraapPlantillaMicroservicioApplicationTests {
 
   @Test
   void debeCargarElContextoDeSpring() {
+
     assertThat(applicationContext).isNotNull();
   }
 

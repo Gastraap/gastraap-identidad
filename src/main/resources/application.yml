@@ -1,6 +1,6 @@
 spring:
   application:
-    name: gastraap-plantilla-microservicio
+    name: gastraap-identidad
 
   profiles:
     default: local
@@ -11,13 +11,13 @@ spring:
       ddl-auto: validate
     properties:
       hibernate:
-        default_schema: gastraap
+        default_schema: ${DB_SCHEMA:identidad}
 
   flyway:
     enabled: true
     locations: classpath:db/migration
-    default-schema: gastraap
-    schemas: gastraap
+    default-schema: ${DB_SCHEMA:identidad}
+    schemas: ${DB_SCHEMA:identidad}
     create-schemas: true
 
 server:

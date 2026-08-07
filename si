@@ -1,0 +1,459 @@
+[1mdiff --git a/.env b/.env[m
+[1mindex e69de29..5e38f3f 100644[m
+[1m--- a/.env[m
+[1m+++ b/.env[m
+[36m@@ -0,0 +1,16 @@[m
+[32m+[m[32mSERVICE_NAME=gastraap-identidad[m
+[32m+[m
+[32m+[m[32mPOSTGRES_DB=gastraap_identidad_db[m
+[32m+[m[32mPOSTGRES_USER=gastraap_identidad[m
+[32m+[m[32mPOSTGRES_PASSWORD=password[m
+[32m+[m[32mPOSTGRES_PORT=4180[m
+[32m+[m
+[32m+[m[32mDB_URL=jdbc:postgresql://localhost:4180/gastraap_identidad_db[m
+[32m+[m[32mDB_SCHEMA=identidad[m
+[32m+[m[32mDB_USERNAME=gastraap_identidad[m
+[32m+[m[32mDB_PASSWORD=password[m
+[32m+[m
+[32m+[m[32mSERVER_PORT=8080[m
+[32m+[m[32mHOST_PORT=8180[m
+[32m+[m
+[32m+[m[32mTZ=America/Argentina/Buenos_Aires[m
+\ No newline at end of file[m
+[1mdiff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml[m
+[1mindex 7c4cbc4..03ce5ba 100644[m
+[1m--- a/.github/workflows/ci.yml[m
+[1m+++ b/.github/workflows/ci.yml[m
+[36m@@ -103,6 +103,6 @@[m [mjobs:[m
+           context: .[m
+           file: ./Dockerfile[m
+           push: false[m
+[31m-          tags: gastraap-plantilla-microservicio:ci[m
+[31m-          cache-from: type=gha,scope=gastraap-plantilla[m
+[31m-          cache-to: type=gha,mode=max,scope=gastraap-plantilla[m
+\ No newline at end of file[m
+[32m+[m[32m          tags: gastraap-identidad:ci[m
+[32m+[m[32m          cache-from: type=gha,scope=gastraap-identidad[m
+[32m+[m[32m          cache-to: type=gha,mode=max,scope=gastraap-identidad[m
+\ No newline at end of file[m
+[1mdiff --git a/.gitignore b/.gitignore[m
+[1mindex c8facd2..ea61ddc 100644[m
+[1m--- a/.gitignore[m
+[1m+++ b/.gitignore[m
+[36m@@ -34,4 +34,4 @@[m [mbuild/[m
+ [m
+ ### .env ###[m
+ [m
+[31m-.env.example[m
+[32m+[m[32m.env[m
+[1mdiff --git a/Dockerfile b/Dockerfile[m
+[1mindex cbcbaf4..bcf89b1 100644[m
+[1m--- a/Dockerfile[m
+[1m+++ b/Dockerfile[m
+[36m@@ -22,16 +22,16 @@[m [mFROM eclipse-temurin:21-jre-noble[m
+ RUN apt-get update \[m
+     && apt-get install --yes --no-install-recommends curl \[m
+     && rm -rf /var/lib/apt/lists/* \[m
+[31m-    && groupadd --system gastraap \[m
+[31m-    && useradd --system --gid gastraap gastraap[m
+[32m+[m[32m    && groupadd --system gastraap-identidad \[m
+[32m+[m[32m    && useradd --system --gid gastraap-identidad gastraap-identidad[m
+ [m
+ WORKDIR /app[m
+ [m
+ COPY --from=build /workspace/target/*.jar app.jar[m
+ [m
+[31m-RUN chown gastraap:gastraap /app/app.jar[m
+[32m+[m[32mRUN chown gastraap-identidad:gastraap-identidad /app/app.jar[m
+ [m
+[31m-USER gastraap[m
+[32m+[m[32mUSER gastraap-identidad[m
+ [m
+ EXPOSE 8080[m
+ [m
+[1mdiff --git a/compose.validation.yml b/compose.validation.yml[m
+[1mindex 746b0da..1632a91 100644[m
+[1m--- a/compose.validation.yml[m
+[1m+++ b/compose.validation.yml[m
+[36m@@ -1,39 +1,53 @@[m
+[31m-name: gastraap-validation[m
+[32m+[m[32mname: gastraap-identidad-validation[m
+ [m
+ services:[m
+   postgres:[m
+     image: postgres:17[m
+     environment:[m
+[31m-      POSTGRES_DB: gastraap[m
+[31m-      POSTGRES_USER: gastraap[m
+[31m-      POSTGRES_PASSWORD: gastraap[m
+[32m+[m[32m      POSTGRES_DB: gastraap_identidad_db[m
+[32m+[m[32m      POSTGRES_USER: gastraap_identidad[m
+[32m+[m[32m      POSTGRES_PASSWORD: password[m
+       TZ: America/Argentina/Buenos_Aires[m
+[32m+[m[32m      PGTZ: America/Argentina/Buenos_Aires[m
+[32m+[m
+     healthcheck:[m
+[31m-      test: "pg_isready -U gastraap -d gastraap"[m
+[32m+[m[32m      test:[m
+[32m+[m[32m        [[m
+[32m+[m[32m          "CMD-SHELL",[m
+[32m+[m[32m          "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""[m
+[32m+[m[32m        ][m
+       interval: 5s[m
+       timeout: 5s[m
+       retries: 10[m
+[32m+[m
+     networks:[m
+[31m-      - gastraap-validation[m
+[32m+[m[32m      - gastraap-identidad-validation[m
+ [m
+   application:[m
+     build:[m
+       context: .[m
+       dockerfile: Dockerfile[m
+[32m+[m
+     environment:[m
+[31m-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/gastraap[m
+[31m-      SPRING_DATASOURCE_USERNAME: gastraap[m
+[31m-      SPRING_DATASOURCE_PASSWORD: gastraap[m
+[32m+[m[32m      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/gastraap_identidad_db[m
+[32m+[m[32m      SPRING_DATASOURCE_USERNAME: gastraap_identidad[m
+[32m+[m[32m      SPRING_DATASOURCE_PASSWORD: password[m
+[32m+[m
+[32m+[m[32m      DB_SCHEMA: identidad[m
+[32m+[m
+       SPRING_DOCKER_COMPOSE_ENABLED: "false"[m
+       TZ: America/Argentina/Buenos_Aires[m
+[32m+[m
+     ports:[m
+[31m-      - "18080:8080"[m
+[32m+[m[32m      - "8180:8080"[m
+[32m+[m
+     depends_on:[m
+       postgres:[m
+         condition: service_healthy[m
+[32m+[m
+     networks:[m
+[31m-      - gastraap-validation[m
+[32m+[m[32m      - gastraap-identidad-validation[m
+ [m
+ networks:[m
+[31m-  gastraap-validation:[m
+[32m+[m[32m  gastraap-identidad-validation:[m
+     driver: bridge[m
+\ No newline at end of file[m
+[1mdiff --git a/compose.yml b/compose.yml[m
+[1mindex 69c23f2..473d3db 100644[m
+[1m--- a/compose.yml[m
+[1m+++ b/compose.yml[m
+[36m@@ -1,11 +1,11 @@[m
+ services:[m
+   postgres:[m
+     image: postgres:17[m
+[31m-    container_name: gastraap-postgres[m
+[32m+[m[32m    container_name: gastraap-identidad-postgres[m
+ [m
+     environment:[m
+[31m-      POSTGRES_DB: ${POSTGRES_DB:-gastraap_db}[m
+[31m-      POSTGRES_USER: ${POSTGRES_USER:-gastraap}[m
+[32m+[m[32m      POSTGRES_DB: ${POSTGRES_DB:-gastraap_identidad_db}[m
+[32m+[m[32m      POSTGRES_USER: ${POSTGRES_USER:-gastraap_identidad}[m
+       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}[m
+       TZ: ${TZ:-America/Argentina/Buenos_Aires}[m
+       PGTZ: ${TZ:-America/Argentina/Buenos_Aires}[m
+[36m@@ -18,10 +18,10 @@[m [mservices:[m
+       - log_timezone=${TZ:-America/Argentina/Buenos_Aires}[m
+ [m
+     ports:[m
+[31m-      - "${POSTGRES_PORT:-4040}:5432"[m
+[32m+[m[32m      - "${POSTGRES_PORT:-4180}:5432"[m
+ [m
+     volumes:[m
+[31m-      - gastraap-postgres-data:/var/lib/postgresql/data[m
+[32m+[m[32m      - gastraap-identidad-postgres-data:/var/lib/postgresql/data[m
+ [m
+     healthcheck:[m
+       test:[m
+[36m@@ -35,13 +35,13 @@[m [mservices:[m
+       start_period: 10s[m
+ [m
+     networks:[m
+[31m-      - gastraap-network[m
+[32m+[m[32m      - gastraap-identidad-network[m
+ [m
+ volumes:[m
+[31m-  gastraap-postgres-data:[m
+[31m-    name: gastraap-postgres-data[m
+[32m+[m[32m  gastraap-identidad-postgres-data:[m
+[32m+[m[32m    name: gastraap-identidad-postgres-data[m
+ [m
+ networks:[m
+[31m-  gastraap-network:[m
+[31m-    name: gastraap-network[m
+[32m+[m[32m  gastraap-identidad-network:[m
+[32m+[m[32m    name: gastraap-identidad-network[m
+     driver: bridge[m
+\ No newline at end of file[m
+[1mdiff --git a/pom.xml b/pom.xml[m
+[1mindex 6c21254..d837362 100644[m
+[1m--- a/pom.xml[m
+[1m+++ b/pom.xml[m
+[36m@@ -15,11 +15,11 @@[m
+     </parent>[m
+ [m
+     <groupId>com.gastraap</groupId>[m
+[31m-    <artifactId>gastraap-plantilla-microservicio</artifactId>[m
+[32m+[m[32m    <artifactId>gastraap-identidad</artifactId>[m
+     <version>0.0.1-SNAPSHOT</version>[m
+ [m
+[31m-    <name>gastraap-plantilla-microservicio</name>[m
+[31m-    <description>Plantilla corporativa para microservicios backend de Gastraap</description>[m
+[32m+[m[32m    <name>gastraap-identidad</name>[m
+[32m+[m[32m    <description>microservicios backend de Gastraap</description>[m
+ [m
+     <properties>[m
+         <java.version>21</java.version>[m
+[36m@@ -272,7 +272,7 @@[m
+                         <configuration>[m
+                             <excludes>[m
+                                 <exclude>[m
+[31m-                                    **/GastraapPlantillaMicroservicioApplication.class[m
+[32m+[m[32m                                    **/GastraapIdentidadApplication.class[m
+                                 </exclude>[m
+                             </excludes>[m
+                         </configuration>[m
+[36m@@ -289,7 +289,7 @@[m
+                         <configuration>[m
+                             <excludes>[m
+                                 <exclude>[m
+[31m-                                    **/GastraapPlantillaMicroservicioApplication.class[m
+[32m+[m[32m                                    **/GastraapIdentidadApplication.class[m
+                                 </exclude>[m
+                             </excludes>[m
+ [m
+[1mdiff --git a/src/main/java/com/gastraap/identidad/GastraapIdentidadApplication.java b/src/main/java/com/gastraap/identidad/GastraapIdentidadApplication.java[m
+[1mindex 81010e8..3113f2c 100644[m
+[1m--- a/src/main/java/com/gastraap/identidad/GastraapIdentidadApplication.java[m
+[1m+++ b/src/main/java/com/gastraap/identidad/GastraapIdentidadApplication.java[m
+[36m@@ -1,14 +1,14 @@[m
+[31m-package com.gastraap.plantilla;[m
+[32m+[m[32mpackage com.gastraap.identidad;[m
+ [m
+[31m-import com.gastraap.plantilla.infrastructure.configuration.ConfiguracionZonaHoraria;[m
+[32m+[m[32mimport com.gastraap.identidad.infrastructure.configuration.ConfiguracionZonaHoraria;[m
+ import org.springframework.boot.SpringApplication;[m
+ import org.springframework.boot.autoconfigure.SpringBootApplication;[m
+ [m
+ @SpringBootApplication[m
+[31m-public class GastraapPlantillaMicroservicioApplication {[m
+[32m+[m[32mpublic class GastraapIdentidadApplication {[m
+ [m
+   public static void main(String[] args) {[m
+     ConfiguracionZonaHoraria.aplicar();[m
+[31m-    SpringApplication.run(GastraapPlantillaMicroservicioApplication.class, args);[m
+[32m+[m[32m    SpringApplication.run(GastraapIdentidadApplication.class, args);[m
+   }[m
+ }[m
+[1mdiff --git a/src/main/java/com/gastraap/identidad/application/package-info.java b/src/main/java/com/gastraap/identidad/application/package-info.java[m
+[1mindex ca3a00b..22c0a56 100644[m
+[1m--- a/src/main/java/com/gastraap/identidad/application/package-info.java[m
+[1m+++ b/src/main/java/com/gastraap/identidad/application/package-info.java[m
+[36m@@ -3,4 +3,4 @@[m
+  *[m
+  * <p>Puede depender del dominio, pero no de infraestructura.[m
+  */[m
+[31m-package com.gastraap.plantilla.application;[m
+[32m+[m[32mpackage com.gastraap.identidad.application;[m
+[1mdiff --git a/src/main/java/com/gastraap/identidad/domain/package-info.java b/src/main/java/com/gastraap/identidad/domain/package-info.java[m
+[1mindex fd40959..8980054 100644[m
+[1m--- a/src/main/java/com/gastraap/identidad/domain/package-info.java[m
+[1m+++ b/src/main/java/com/gastraap/identidad/domain/package-info.java[m
+[36m@@ -3,4 +3,4 @@[m
+  *[m
+  * <p>No debe depender de Spring, JPA, HTTP ni infraestructura.[m
+  */[m
+[31m-package com.gastraap.plantilla.domain;[m
+[32m+[m[32mpackage com.gastraap.identidad.domain;[m
+[1mdiff --git a/src/main/java/com/gastraap/identidad/infrastructure/configuration/ConfiguracionZonaHoraria.java b/src/main/java/com/gastraap/identidad/infrastructure/configuration/ConfiguracionZonaHoraria.java[m
+[1mindex 8381508..0e327ff 100644[m
+[1m--- a/src/main/java/com/gastraap/identidad/infrastructure/configuration/ConfiguracionZonaHoraria.java[m
+[1m+++ b/src/main/java/com/gastraap/identidad/infrastructure/configuration/ConfiguracionZonaHoraria.java[m
+[36m@@ -1,4 +1,4 @@[m
+[31m-package com.gastraap.plantilla.infrastructure.configuration;[m
+[32m+[m[32mpackage com.gastraap.identidad.infrastructure.configuration;[m
+ [m
+ import java.util.TimeZone;[m
+ [m
+[1mdiff --git a/src/main/java/com/gastraap/identidad/infrastructure/package-info.java b/src/main/java/com/gastraap/identidad/infrastructure/package-info.java[m
+[1mindex 72e909c..034614d 100644[m
+[1m--- a/src/main/java/com/gastraap/identidad/infrastructure/package-info.java[m
+[1m+++ b/src/main/java/com/gastraap/identidad/infrastructure/package-info.java[m
+[36m@@ -3,4 +3,4 @@[m
+  *[m
+  * <p>Implementa los puertos definidos por la capa de aplicación.[m
+  */[m
+[31m-package com.gastraap.plantilla.infrastructure;[m
+[32m+[m[32mpackage com.gastraap.identidad.infrastructure;[m
+[1mdiff --git a/src/main/resources/application-local.yml b/src/main/resources/application-local.yml[m
+[1mindex 0fbce70..80b83f0 100644[m
+[1m--- a/src/main/resources/application-local.yml[m
+[1m+++ b/src/main/resources/application-local.yml[m
+[36m@@ -1,6 +1,6 @@[m
+ spring:[m
+   datasource:[m
+[31m-    url: ${DB_URL:jdbc:postgresql://localhost:4040/gastraap_db}[m
+[31m-    username: ${DB_USERNAME:gastraap}[m
+[32m+[m[32m    url: ${DB_URL:jdbc:postgresql://localhost:4180/gastraap_identidad_db}[m
+[32m+[m[32m    username: ${DB_USERNAME:gastraap_identidad}[m
+     password: ${DB_PASSWORD:password}[m
+     driver-class-name: org.postgresql.Driver[m
+\ No newline at end of file[m
+[1mdiff --git a/src/main/resources/application.yml b/src/main/resources/application.yml[m
+[1mindex 63bbfa6..8032a1f 100644[m
+[1m--- a/src/main/resources/application.yml[m
+[1m+++ b/src/main/resources/application.yml[m
+[36m@@ -1,6 +1,6 @@[m
+ spring:[m
+   application:[m
+[31m-    name: gastraap-plantilla-microservicio[m
+[32m+[m[32m    name: gastraap-identidad[m
+ [m
+   profiles:[m
+     default: local[m
+[36m@@ -11,13 +11,13 @@[m [mspring:[m
+       ddl-auto: validate[m
+     properties:[m
+       hibernate:[m
+[31m-        default_schema: gastraap[m
+[32m+[m[32m        default_schema: ${DB_SCHEMA:identidad}[m
+ [m
+   flyway:[m
+     enabled: true[m
+     locations: classpath:db/migration[m
+[31m-    default-schema: gastraap[m
+[31m-    schemas: gastraap[m
+[32m+[m[32m    default-schema: ${DB_SCHEMA:identidad}[m
+[32m+[m[32m    schemas: ${DB_SCHEMA:identidad}[m
+     create-schemas: true[m
+ [m
+ server:[m
+[1mdiff --git a/src/main/resources/db/migration/V1__inicializar_esquema.sql b/src/main/resources/db/migration/V1__inicializar_esquema.sql[m
+[1mindex e446980..db2db9a 100644[m
+[1m--- a/src/main/resources/db/migration/V1__inicializar_esquema.sql[m
+[1m+++ b/src/main/resources/db/migration/V1__inicializar_esquema.sql[m
+[36m@@ -1,2 +1,4 @@[m
+[31m-COMMENT ON SCHEMA gastraap IS[m
+[31m-  'Esquema principal de datos del microservicio Gastraap';[m
+\ No newline at end of file[m
+[32m+[m[32mCREATE SCHEMA IF NOT EXISTS identidad;[m
+[32m+[m
+[32m+[m[32mCOMMENT ON SCHEMA identidad IS[m
+[32m+[m[32m    'Esquema privado de la aplicación gastraap-identidad';[m
+\ No newline at end of file[m
+[1mdiff --git a/src/test/java/com/gastraap/identidad/GastraapIdentidadApplicationTests.java b/src/test/java/com/gastraap/identidad/GastraapIdentidadApplicationTests.java[m
+[1mindex c30c251..375e4a8 100644[m
+[1m--- a/src/test/java/com/gastraap/identidad/GastraapIdentidadApplicationTests.java[m
+[1m+++ b/src/test/java/com/gastraap/identidad/GastraapIdentidadApplicationTests.java[m
+[36m@@ -1,8 +1,8 @@[m
+[31m-package com.gastraap.plantilla;[m
+[32m+[m[32mpackage com.gastraap.identidad;[m
+ [m
+ import static org.assertj.core.api.Assertions.assertThat;[m
+ [m
+[31m-import com.gastraap.plantilla.infrastructure.configuration.ConfiguracionZonaHoraria;[m
+[32m+[m[32mimport com.gastraap.identidad.infrastructure.configuration.ConfiguracionZonaHoraria;[m
+ import java.sql.SQLException;[m
+ import javax.sql.DataSource;[m
+ import org.junit.jupiter.api.Test;[m
+[36m@@ -16,11 +16,10 @@[m [mimport org.springframework.test.context.ActiveProfiles;[m
+ import org.springframework.test.context.ContextConfiguration;[m
+ [m
+ @ActiveProfiles("test")[m
+[31m-@ContextConfiguration([m
+[31m-    initializers = GastraapPlantillaMicroservicioApplicationTests.TimeZoneInitializer.class)[m
+[32m+[m[32m@ContextConfiguration(initializers = GastraapIdentidadApplicationTests.TimeZoneInitializer.class)[m
+ @Import(TestcontainersConfiguration.class)[m
+ @SpringBootTest[m
+[31m-class GastraapPlantillaMicroservicioApplicationTests {[m
+[32m+[m[32mclass GastraapIdentidadApplicationTests {[m
+ [m
+   @Autowired private ApplicationContext applicationContext;[m
+ [m
+[36m@@ -28,6 +27,7 @@[m [mclass GastraapPlantillaMicroservicioApplicationTests {[m
+ [m
+   @Test[m
+   void debeCargarElContextoDeSpring() {[m
+[32m+[m
+     assertThat(applicationContext).isNotNull();[m
+   }[m
+ [m
+[1mdiff --git a/src/test/java/com/gastraap/identidad/TestGastraapIdentidadApplication.java b/src/test/java/com/gastraap/identidad/TestGastraapIdentidadApplication.java[m
+[1mindex 7eeb4b5..2d6be06 100644[m
+[1m--- a/src/test/java/com/gastraap/identidad/TestGastraapIdentidadApplication.java[m
+[1m+++ b/src/test/java/com/gastraap/identidad/TestGastraapIdentidadApplication.java[m
+[36m@@ -2,7 +2,7 @@[m [mpackage com.gastraap.identidad;[m
+ [m
+ import org.springframework.boot.SpringApplication;[m
+ [m
+[31m-public class TestGastraapPlantillaMicroservicioApplication {[m
+[32m+[m[32mpublic class TestGastraapIdentidadApplication {[m
+ [m
+   public static void main(String[] args) {[m
+     SpringApplication.from(GastraapIdentidadApplication::main)[m
+[1mdiff --git a/src/test/java/com/gastraap/identidad/TestcontainersConfiguration.java b/src/test/java/com/gastraap/identidad/TestcontainersConfiguration.java[m
+[1mindex d66ba27..ffa0222 100644[m
+[1m--- a/src/test/java/com/gastraap/identidad/TestcontainersConfiguration.java[m
+[1m+++ b/src/test/java/com/gastraap/identidad/TestcontainersConfiguration.java[m
+[36m@@ -1,4 +1,4 @@[m
+[31m-package com.gastraap.plantilla;[m
+[32m+[m[32mpackage com.gastraap.identidad;[m
+ [m
+ import org.springframework.boot.test.context.TestConfiguration;[m
+ import org.springframework.boot.testcontainers.service.connection.ServiceConnection;[m
+[36m@@ -15,8 +15,8 @@[m [mclass TestcontainersConfiguration {[m
+   @ServiceConnection[m
+   PostgreSQLContainer<?> postgresqlContainer() {[m
+     return new PostgreSQLContainer<>(POSTGRES_IMAGE)[m
+[31m-        .withDatabaseName("gastraap_test")[m
+[31m-        .withUsername("gastraap")[m
+[32m+[m[32m        .withDatabaseName("gastraap_identidad_db_test")[m
+[32m+[m[32m        .withUsername("gastraap_identidad")[m
+         .withPassword("password");[m
+   }[m
+ }[m
+[1mdiff --git a/src/test/java/com/gastraap/identidad/architecture/ArchitectureTest.java b/src/test/java/com/gastraap/identidad/architecture/ArchitectureTest.java[m
+[1mindex 75c95fe..81f7248 100644[m
+[1m--- a/src/test/java/com/gastraap/identidad/architecture/ArchitectureTest.java[m
+[1m+++ b/src/test/java/com/gastraap/identidad/architecture/ArchitectureTest.java[m
+[36m@@ -1,4 +1,4 @@[m
+[31m-package com.gastraap.plantilla.architecture;[m
+[32m+[m[32mpackage com.gastraap.identidad.architecture;[m
+ [m
+ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;[m
+ import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;[m
+[36m@@ -7,7 +7,7 @@[m [mimport com.tngtech.archunit.junit.AnalyzeClasses;[m
+ import com.tngtech.archunit.junit.ArchTest;[m
+ import com.tngtech.archunit.lang.ArchRule;[m
+ [m
+[31m-@AnalyzeClasses(packages = "com.gastraap.plantilla")[m
+[32m+[m[32m@AnalyzeClasses(packages = "com.gastraap.identidad")[m
+ class ArchitectureTest {[m
+ [m
+   @ArchTest[m
+[36m@@ -32,5 +32,5 @@[m [mclass ArchitectureTest {[m
+ [m
+   @ArchTest[m
+   static final ArchRule LAS_CAPAS_NO_DEBEN_TENER_DEPENDENCIAS_CICLICAS =[m
+[31m-      slices().matching("com.gastraap.plantilla.(*)..").should().beFreeOfCycles();[m
+[32m+[m[32m      slices().matching("com.gastraap.identidad.(*)..").should().beFreeOfCycles();[m
+ }[m
+[1mdiff --git a/src/test/java/com/gastraap/identidad/infrastructure/configuration/ConfiguracionZonaHorariaTest.java b/src/test/java/com/gastraap/identidad/infrastructure/configuration/ConfiguracionZonaHorariaTest.java[m
+[1mindex 179d627..8689a30 100644[m
+[1m--- a/src/test/java/com/gastraap/identidad/infrastructure/configuration/ConfiguracionZonaHorariaTest.java[m
+[1m+++ b/src/test/java/com/gastraap/identidad/infrastructure/configuration/ConfiguracionZonaHorariaTest.java[m
+[36m@@ -1,4 +1,4 @@[m
+[31m-package com.gastraap.plantilla.infrastructure.configuration;[m
+[32m+[m[32mpackage com.gastraap.identidad.infrastructure.configuration;[m
+ [m
+ import static org.assertj.core.api.Assertions.assertThat;[m
+ [m
